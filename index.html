@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Apex Timer | Free Online Cube Timer</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3C!-- mountain peak --%3E%3Cpolygon points='32,4 6,54 58,54' fill='%2300e88a' /%3E%3Cpolygon points='32,4 22,26 42,26' fill='%2300c070' /%3E%3C!-- cube face on peak, centered at 32,27 --%3E%3Crect x='21' y='16' width='22' height='22' rx='2' fill='%23111' /%3E%3C!-- 9 colored cells --%3E%3Crect x='23' y='18' width='5' height='5' rx='1' fill='%23ff4444'/%3E%3Crect x='29.5' y='18' width='5' height='5' rx='1' fill='%23ffffff'/%3E%3Crect x='36' y='18' width='5' height='5' rx='1' fill='%230077ff'/%3E%3Crect x='23' y='24.5' width='5' height='5' rx='1' fill='%23ff8800'/%3E%3Crect x='29.5' y='24.5' width='5' height='5' rx='1' fill='%2300e88a'/%3E%3Crect x='36' y='24.5' width='5' height='5' rx='1' fill='%23ff4444'/%3E%3Crect x='23' y='31' width='5' height='5' rx='1' fill='%23ffffff'/%3E%3Crect x='29.5' y='31' width='5' height='5' rx='1' fill='%23ff8800'/%3E%3Crect x='36' y='31' width='5' height='5' rx='1' fill='%230077ff'/%3E%3C/svg%3E">
+<style>
+ @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap');
+ 
+ *, *::before, *::after { box-sizing: border-box; }
+ 
+ :root {
+   --accent: #00ff99;
+   --accent-dim: rgba(0,255,153,0.15);
+   --bg: #0e0e0e;
+   --surface: #1a1a1a;
+   --surface2: #222;
+   --border: #2a2a2a;
+   --text: #f0f0f0;
+   --text-muted: #666;
+   --red: #ff4d4d;
+   --gold: #ffd700;
+   --panel-top: 48px;
+ }
+ body.light {
+   --bg: #f2f2f2;
+   --surface: #ffffff;
+   --surface2: #f7f7f7;
+   --border: rgba(0,0,0,0.12);
+   --text: #111;
+   --text-muted: #888;
+   --red: #d93025;
+ }
+ 
+ body {
+   margin: 0;
+   font-family: 'Inter', sans-serif;
+   background: var(--bg);
+   color: var(--text);
+   user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+   height: 100vh;
+   overflow: hidden;
+   transition: background 0.2s, color 0.2s;
+ }
+ 
+ /* ── SCRAMBLE BAR ── */
+ .scramble-bar {
+   position: absolute;
+   top: 0; left: 0; right: 0;
+   min-height: 48px;
+   height: auto;
+   background: var(--surface);
+   border-bottom: 1px solid var(--border);
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   gap: 12px;
+   padding: 6px 14px;
+   z-index: 5;
+   transition: transform 0.2s ease, opacity 0.2s ease, background 0.2s, border-color 0.2s;
+ }
+ .scramble-bar.hidden-bar { transform: translateY(-100%); opacity: 0; }
+ 
+ .scramble-text {
+   font-family: 'JetBrains Mono', monospace;
+   font-size: 15px;
+   color: var(--accent);
+   white-space: normal;
+   max-width: 70%;
+   line-height: 1.5;
+   text-align: center;
+ }
+ .scramble-btn {
+   background: none;
+   border: none;
+   color: var(--text-muted);
+   cursor: pointer;
+   font-size: 13px;
+   padding: 6px 8px;
+   border-radius: 6px;
+   transition: color 0.15s, background 0.15s;
+   display: flex; align-items: center;
+ }
+ .scramble-btn:hover { color: var(--accent); background: var(--accent-dim); }
+ 
+ #eventSelect {
+   background: var(--surface2);
+   color: var(--text);
+   border: 1px solid var(--border);
+   border-radius: 8px;
+   padding: 4px 10px;
+   font-family: 'Inter', sans-serif;
+   font-size: 13px;
+   cursor: pointer;
+   outline: none;
+   transition: border-color 0.15s;
+ }
+ #eventSelect:focus { border-color: var(--accent); }
+ 
+ /* ── CENTER ── */
+ .center {
+   position: absolute;
+   top: 50%; left: 50%;
+   transform: translate(-50%, -50%);
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   text-align: center;
+   gap: 0;
+ }
+ 
+ #appTitle {
+   font-size: clamp(14px, 3vw, 22px);
+   font-weight: 600;
+   letter-spacing: 0.15em;
+   text-transform: uppercase;
+   color: var(--text-muted);
+   margin-bottom: 18px;
+   transition: opacity 0.2s;
+ }
+ 
+ #time {
+   font-family: 'JetBrains Mono', monospace;
+   font-size: clamp(52px, 18vw, 148px);
+   font-weight: 700;
+   margin: 0;
+   line-height: 1;
+   color: var(--text);
+   transition: color 0.2s;
+   text-align: center;
+   font-variant-numeric: tabular-nums;
+   letter-spacing: -0.02em;
+ }
+ #time.ms-mode { font-size: clamp(38px, 13vw, 110px); }
+ 
+ /* inspection uses colored text */
+ #inspectionDisplay {
+   font-family: 'JetBrains Mono', monospace;
+   font-size: 90px;
+   font-weight: 700;
+   margin: 0;
+   line-height: 1;
+   transition: color 0.2s;
+   display: none;
+   min-width: 560px;
+   text-align: center;
+ }
+ #inspLabel {
+   font-size: 13px;
+   letter-spacing: 0.12em;
+   text-transform: uppercase;
+   color: var(--text-muted);
+   margin-top: 8px;
+   display: none;
+ }
+ 
+ #startBtn {
+   margin-top: 30px;
+   padding: 18px 52px;
+   font-size: 22px;
+   font-family: 'Inter', sans-serif;
+   font-weight: 600;
+   border: none;
+   border-radius: 12px;
+   background: var(--accent);
+   color: #000;
+   cursor: pointer;
+   transition: transform 0.1s, box-shadow 0.15s;
+   box-shadow: 0 0 20px rgba(0,255,153,0.25);
+ }
+ body.light #startBtn { color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,0.2); }
+ #startBtn:active { transform: scale(0.97); }
+  #startBtn { touch-action: none; -webkit-tap-highlight-color: transparent; }
+ 
+ #status {
+   margin-top: 14px;
+   color: var(--text-muted);
+   font-size: 13px;
+   letter-spacing: 0.05em;
+   min-height: 18px;
+ }
+ 
+ /* ── RIGHT PANEL ── */
+ .right {
+   position: absolute;
+   right: 0;
+   top: 0;
+   bottom: 0;
+   width: 260px;
+   background: var(--surface);
+   border-left: 1px solid var(--border);
+   padding: 62px 12px 96px 12px;
+   display: flex;
+   flex-direction: column;
+   transition: transform 0.2s ease, background 0.2s, border-color 0.2s;
+   will-change: transform;
+ }
+ /* slide fully off — tab is outside panel so it stays visible */
+ .right.hidden-panel { transform: translateX(100%); }
+ 
+ #historyToggle {
+   position: absolute;
+   left: -32px; top: 50%;
+   transform: translateY(-50%);
+   width: 32px; height: 56px;
+   background: var(--surface);
+   border: 1px solid var(--border);
+   border-right: none;
+   border-radius: 10px 0 0 10px;
+   display: flex; align-items: center; justify-content: center;
+   cursor: pointer;
+   color: var(--text-muted);
+   font-size: 12px;
+   transition: color 0.15s, border-color 0.15s, background 0.2s;
+ }
+ #historyToggle:hover { color: var(--accent); border-color: var(--accent); }
+ 
+ .panel-title {
+   font-size: 11px;
+   font-weight: 600;
+   letter-spacing: 0.12em;
+   text-transform: uppercase;
+   color: var(--text-muted);
+   margin-bottom: 8px;
+ }
+ 
+ 
+ /* ── SESSION MANAGER ── */
+ .session-manager {
+   display: flex;
+   flex-direction: column;
+   gap: 5px;
+   margin-bottom: 8px;
+ }
+ .session-top-row {
+   display: flex;
+   align-items: center;
+   gap: 5px;
+ }
+ #sessionSelect {
+   flex: 1;
+   background: var(--surface2);
+   border: 1px solid var(--border);
+   border-radius: 6px;
+   color: var(--text);
+   font-family: 'Inter', sans-serif;
+   font-size: 12px;
+   padding: 5px 7px;
+   outline: none;
+   cursor: pointer;
+   min-width: 0;
+   transition: border-color 0.15s;
+ }
+ #sessionSelect:focus { border-color: var(--accent); }
+ .sess-btn {
+   background: none;
+   border: 1px solid var(--border);
+   border-radius: 6px;
+   color: var(--text-muted);
+   font-size: 13px;
+   cursor: pointer;
+   padding: 4px 7px;
+   line-height: 1;
+   transition: color 0.15s, border-color 0.15s;
+   white-space: nowrap;
+ }
+ .sess-btn:hover { color: var(--accent); border-color: var(--accent); }
+ .sess-btn.danger:hover { color: var(--red); border-color: var(--red); }
+ .session-name-row {
+   display: flex;
+   gap: 5px;
+   align-items: center;
+ }
+ #sessionRenameInput {
+   flex: 1;
+   background: var(--surface2);
+   border: 1px solid var(--accent);
+   border-radius: 6px;
+   color: var(--text);
+   font-family: 'Inter', sans-serif;
+   font-size: 12px;
+   padding: 4px 8px;
+   outline: none;
+   min-width: 0;
+ }
+ .sess-confirm-btn {
+   background: var(--accent);
+   border: none;
+   border-radius: 6px;
+   color: #000;
+   font-size: 11px;
+   font-weight: 600;
+   cursor: pointer;
+   padding: 4px 8px;
+ }
+ 
+ 
+ .divider { height: 1px; background: var(--border); margin-bottom: 8px; }
+ 
+ .delete-all {
+   font-size: 11px;
+   color: var(--text-muted);
+   cursor: pointer;
+   text-align: right;
+   margin-bottom: 6px;
+   transition: color 0.15s;
+ }
+ .delete-all:hover { color: var(--red); }
+ 
+ .history-container { flex: 1; overflow-y: auto; }
+ .history-container::-webkit-scrollbar { width: 4px; }
+ .history-container::-webkit-scrollbar-track { background: transparent; }
+ .history-container::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+ 
+ table { width: 100%; border-collapse: collapse; font-size: 12px; }
+ th {
+   color: var(--accent);
+   border-bottom: 1px solid var(--border);
+   padding: 3px 4px;
+   font-size: 10px;
+   letter-spacing: 0.08em;
+   text-transform: uppercase;
+   font-weight: 600;
+ }
+ td {
+   padding: 4px;
+   border-bottom: 1px solid var(--border);
+   text-align: center;
+   vertical-align: middle;
+   font-family: 'JetBrains Mono', monospace;
+   font-size: 11px;
+ }
+ td.solve-num { color: var(--text-muted); font-family: 'Inter', sans-serif; }
+ td.solve-time.best-time { color: var(--gold); font-weight: 700; }
+ td.solve-time.latest-time { color: var(--accent); }
+ td:last-child { width: 90px; font-family: 'Inter', sans-serif; }
+ tr.solve-row { cursor: pointer; }
+ tr.solve-row:hover td { background: var(--surface2); }
+ tr.solve-row.expanded td { background: var(--surface2); }
+ 
+ /* expand detail row */
+ tr.detail-row td {
+   padding: 0;
+   border-bottom: 2px solid var(--accent);
+   background: var(--surface2);
+   text-align: left;
+   font-family: 'Inter', sans-serif;
+   cursor: default;
+ }
+ .detail-inner {
+   padding: 8px 8px 10px;
+   display: flex;
+   flex-direction: column;
+   gap: 6px;
+ }
+ .detail-scramble {
+   font-family: 'JetBrains Mono', monospace;
+   font-size: 10px;
+   color: var(--accent);
+   line-height: 1.5;
+   word-break: break-all;
+ }
+ .detail-meta {
+   font-size: 10px;
+   color: var(--text-muted);
+ }
+ .detail-notes {
+   width: 100%;
+   background: var(--surface);
+   border: 1px solid var(--border);
+   border-radius: 5px;
+   color: var(--text);
+   font-family: 'Inter', sans-serif;
+   font-size: 11px;
+   padding: 5px 7px;
+   resize: none;
+   outline: none;
+   transition: border-color 0.15s;
+   box-sizing: border-box;
+   min-height: 44px;
+ }
+ .detail-notes:focus { border-color: var(--accent); }
+ .detail-notes::placeholder { color: var(--text-muted); }
+ 
+ .actions { display: flex; justify-content: space-between; align-items: center; }
+ .small-btn, .delete-btn {
+   background: none; border: none; cursor: pointer;
+   color: var(--text-muted);
+   display: flex; align-items: center; justify-content: center;
+   padding: 5px 6px;
+   font-size: 9px;
+   border-radius: 4px;
+   transition: color 0.15s, background 0.15s;
+ }
+ .small-btn:hover { color: var(--accent); background: var(--accent-dim); }
+ .small-btn.active { color: var(--accent); }
+ .delete-btn { font-size: 11px; }
+ .delete-btn:hover { color: var(--red); }
+ 
+ /* ── SETTINGS PANEL ── */
+ .settings-panel {
+   left: 0; right: auto;
+   width: 270px;
+   border-left: none;
+   border-right: 1px solid var(--border);
+   transition: transform 0.2s ease, background 0.2s;
+ }
+ /* slide fully off — tab is outside panel so it stays visible */
+ .settings-panel.hidden-panel { transform: translateX(-100%); }
+ 
+ #settingsToggle {
+   position: absolute;
+   right: -32px; top: 50%;
+   transform: translateY(-50%);
+   width: 32px; height: 56px;
+   background: var(--surface);
+   border: 1px solid var(--border);
+   border-left: none;
+   border-radius: 0 10px 10px 0;
+   display: flex; align-items: center; justify-content: center;
+   cursor: pointer;
+   color: var(--text-muted);
+   font-size: 22px;
+   font-weight: 600;
+   line-height: 1;
+   transition: color 0.15s, border-color 0.15s, background 0.2s;
+ }
+ #settingsToggle:hover { color: var(--accent); border-color: var(--accent); }
+ 
+ .settings-section { margin-bottom: 16px; }
+ .settings-label {
+   font-size: 10px;
+   font-weight: 600;
+   letter-spacing: 0.12em;
+   text-transform: uppercase;
+   color: var(--text-muted);
+   margin-bottom: 8px;
+   display: block;
+ }
+ 
+ /* Toggle switch */
+ .toggle-row {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   padding: 8px 0;
+   border-bottom: 1px solid var(--border);
+   cursor: pointer;
+ }
+ .toggle-row:last-child { border-bottom: none; }
+ .toggle-label { font-size: 13px; color: var(--text); }
+ .toggle-sub { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+ 
+ .toggle-switch {
+   position: relative;
+   width: 34px; height: 19px;
+   flex-shrink: 0;
+ }
+ .toggle-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+ .toggle-track {
+   position: absolute;
+   inset: 0;
+   background: var(--border);
+   border-radius: 99px;
+   transition: background 0.2s;
+   cursor: pointer;
+ }
+ .toggle-switch input:checked + .toggle-track { background: var(--accent); }
+ .toggle-thumb {
+   position: absolute;
+   left: 3px; top: 3px;
+   width: 13px; height: 13px;
+   background: white;
+   border-radius: 50%;
+   transition: transform 0.2s;
+   pointer-events: none;
+ }
+ .toggle-switch input:checked ~ .toggle-thumb { transform: translateX(15px); }
+ 
+ .settings-action-btn {
+   width: 100%;
+   padding: 10px 12px;
+   margin-bottom: 6px;
+   background: var(--surface2);
+   border: 1px solid var(--border);
+   border-radius: 8px;
+   color: var(--text);
+   font-family: 'Inter', sans-serif;
+   font-size: 13px;
+   cursor: pointer;
+   text-align: left;
+   transition: background 0.15s, border-color 0.15s, color 0.15s;
+ }
+ .settings-action-btn:hover { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+ 
+ /* ── STATS ── */
+ .stats {
+   position: absolute;
+   bottom: 0; left: 0; right: 0;
+   height: 88px;
+   background: var(--surface);
+   border-top: 1px solid var(--border);
+   display: flex;
+   justify-content: space-around;
+   align-items: center;
+   transition: opacity 0.2s, background 0.2s, border-color 0.2s;
+ }
+ .stat { text-align: center; transition: opacity 0.2s; }
+ .stat.stat-hidden { display: none; }
+ .stat-label { color: var(--text-muted); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+ .stat-value { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; transition: font-size 0.2s; }
+ 
+ .hidden { opacity: 0; pointer-events: none; }
+ .titleHidden { opacity: 0; }
+ 
+ /* ── GRAPH ── */
+ .graph-overlay {
+   position: fixed; inset: 0;
+   background: var(--bg);
+   z-index: 20;
+   display: none;
+   flex-direction: column;
+ }
+ .graph-overlay.active { display: flex; }
+ .graph-top {
+   height: 50px;
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
+   padding: 0 16px;
+   background: var(--surface);
+   border-bottom: 1px solid var(--border);
+ }
+ .graph-title { font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+ .close-graph {
+   background: none; border: none;
+   color: var(--text-muted); font-size: 16px; cursor: pointer;
+   padding: 6px 8px; border-radius: 6px;
+   transition: color 0.15s, background 0.15s;
+ }
+ .close-graph:hover { color: var(--red); background: rgba(255,77,77,0.1); }
+ #graphCanvas { flex: 1; display: block; }
+ 
+ .graph-tooltip {
+   position: fixed;
+   background: var(--surface);
+   border: 1px solid var(--border);
+   padding: 8px 10px;
+   font-size: 12px;
+   font-family: 'JetBrains Mono', monospace;
+   color: var(--text);
+   pointer-events: none;
+   display: none;
+   z-index: 30;
+   white-space: nowrap;
+   border-radius: 8px;
+   box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+ }
+ 
+ /* ── RESPONSIVE / MOBILE ── */
+ @media (max-width: 600px) {
+   .right { width: 220px; padding: 56px 10px 10px; }
+   .settings-panel { width: 220px; }
+   .stats { height: auto; flex-wrap: wrap; padding: 8px 0; gap: 4px; }
+   .stat { flex: 1 1 30%; }
+   .stat-value { font-size: 13px; }
+   .stat-label { font-size: 9px; }
+   #startBtn { padding: 14px 36px; font-size: 18px; }
+   .scramble-text { font-size: 12px; }
+   #eventSelect { font-size: 11px; }
+ }
+ 
+ /* ── PB TOAST ── */
+ #pbToast {
+   position: fixed;
+   top: 60px;
+   left: 50%;
+   transform: translateX(-50%) translateY(-20px);
+   background: var(--accent);
+   color: #000;
+   font-family: 'Inter', sans-serif;
+   font-weight: 700;
+   font-size: 15px;
+   padding: 10px 22px;
+   border-radius: 99px;
+   pointer-events: none;
+   opacity: 0;
+   transition: opacity 0.3s ease, transform 0.3s ease;
+   z-index: 100;
+   white-space: nowrap;
+   letter-spacing: 0.03em;
+ }
+ #pbToast.show {
+   opacity: 1;
+   transform: translateX(-50%) translateY(0);
+ }
+ 
+ /* ── CONFETTI CANVAS ── */
+ #confettiCanvas {
+   position: fixed;
+   inset: 0;
+   pointer-events: none;
+   z-index: 99;
+ }
+ 
+ /* ── SLIDER ROWS ── */
+ .slider-row {
+   padding: 10px 0 8px;
+   border-bottom: 1px solid var(--border);
+ }
+ .slider-row:last-child { border-bottom: none; }
+ .slider-header {
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
+   margin-bottom: 8px;
+ }
+ .slider-label { font-size: 13px; color: var(--text); }
+ 
+ /* inline editable number input next to slider */
+ .slider-input-wrap {
+   display: flex;
+   align-items: center;
+   gap: 2px;
+ }
+ .slider-num-input {
+   width: 42px;
+   background: var(--surface);
+   border: 1px solid var(--border);
+   border-radius: 5px;
+   color: var(--accent);
+   font-family: 'JetBrains Mono', monospace;
+   font-size: 11px;
+   padding: 2px 4px;
+   text-align: right;
+   outline: none;
+   transition: border-color 0.15s;
+ }
+ .slider-num-input:focus { border-color: var(--accent); }
+ .slider-unit {
+   font-size: 10px;
+   color: var(--text-muted);
+   font-family: 'JetBrains Mono', monospace;
+ }
+ 
+ /* hue slider — rainbow track */
+ #hueSlider {
+   -webkit-appearance: none;
+   appearance: none;
+   width: 100%;
+   height: 10px;
+   border-radius: 5px;
+   background: linear-gradient(to right,
+     hsl(0,100%,55%), hsl(30,100%,55%), hsl(60,100%,55%),
+     hsl(90,100%,45%), hsl(120,100%,45%), hsl(150,100%,45%),
+     hsl(180,100%,45%), hsl(210,100%,55%), hsl(240,100%,65%),
+     hsl(270,100%,65%), hsl(300,100%,55%), hsl(330,100%,55%), hsl(360,100%,55%));
+   outline: none;
+   cursor: pointer;
+ }
+ #hueSlider::-webkit-slider-thumb {
+   -webkit-appearance: none;
+   width: 18px; height: 18px;
+   border-radius: 50%;
+   background: white;
+   border: 2px solid rgba(0,0,0,0.3);
+   cursor: pointer;
+   box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+ }
+ #hueSlider::-moz-range-thumb {
+   width: 18px; height: 18px;
+   border-radius: 50%;
+   background: white;
+   border: 2px solid rgba(0,0,0,0.3);
+   cursor: pointer;
+ }
+ 
+ /* hold time slider */
+ #holdSlider {
+   -webkit-appearance: none;
+   appearance: none;
+   width: 100%;
+   height: 10px;
+   border-radius: 5px;
+   background: var(--border);
+   outline: none;
+   cursor: pointer;
+ }
+ #holdSlider::-webkit-slider-thumb {
+   -webkit-appearance: none;
+   width: 18px; height: 18px;
+   border-radius: 50%;
+   background: var(--accent);
+   border: none;
+   cursor: pointer;
+   box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+ }
+ #holdSlider::-moz-range-thumb {
+   width: 18px; height: 18px;
+   border-radius: 50%;
+   background: var(--accent);
+   border: none;
+   cursor: pointer;
+ }
+ .donate-btn {
+   display: block;
+   width: 100%;
+   padding: 10px 12px;
+   margin-bottom: 6px;
+   background: var(--surface2);
+   border: 1px solid var(--border);
+   border-radius: 8px;
+   color: var(--text);
+   font-family: 'Inter', sans-serif;
+   font-size: 13px;
+   cursor: pointer;
+   text-align: left;
+   text-decoration: none;
+   transition: background 0.15s, border-color 0.15s, color 0.15s;
+ }
+ .donate-btn:hover { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+ 
+<!-- SCRAMBLE BAR -->
+<div class="scramble-bar" id="scrambleBar">
+ <button class="scramble-btn" onclick="prevScramble()">◀</button>
+ <div class="scramble-text" id="scrambleText">Loading...</div>
+ <button class="scramble-btn" onclick="nextScramble()">▶</button>
+ <select id="eventSelect" onchange="changeEvent()">
+   <option value="333">3×3</option>
+   <option value="222">2×2</option>
+   <option value="444">4×4</option>
+   <option value="555">5×5</option>
+   <option value="666">6×6</option>
+   <option value="777">7×7</option>
+   <option value="333oh">3×3 OH</option>
+   <option value="clock">Clock</option>
+   <option value="mega">Megaminx</option>
+   <option value="pyram">Pyraminx</option>
+   <option value="skewb">Skewb</option>
+   <option value="sq1">Square-1</option>
+ </select>
+</div>
+ 
+<!-- CONFETTI -->
+<canvas id="confettiCanvas"></canvas>
+ 
+<!-- PB TOAST -->
+<div id="pbToast">🏆 New PB!</div>
+ 
+<!-- CENTER -->
+<div class="center">
+ <div id="appTitle">Apex Timer</div>
+ <div id="time">0.00</div>
+ <div id="inspectionDisplay">15</div>
+ <div id="inspLabel">Inspection</div>
+ <button id="startBtn">Start</button>
+ <div id="status">Hold space or hold button to ready</div>
+</div>
+ 
+<!-- HISTORY PANEL -->
+<div class="right" id="rightPanel">
+ <div id="historyToggle" onclick="toggleHistory()">▶</div>
+ <div class="panel-title">Solve History</div>
+ <div class="session-manager">
+   <div class="session-top-row">
+     <select id="sessionSelect" onchange="switchSession()"></select>
+     <button class="sess-btn" onclick="newSession()" title="New session">＋</button>
+     <button class="sess-btn" onclick="startRename()" title="Rename">✎</button>
+     <button class="sess-btn danger" onclick="deleteSession()" title="Delete session">🗑</button>
+   </div>
+   <div class="session-name-row" id="renameRow" style="display:none">
+     <input id="sessionRenameInput" type="text" maxlength="28" placeholder="Session name…" />
+     <button class="sess-confirm-btn" onclick="confirmRename()">OK</button>
+   </div>
+ </div>
+ <div class="divider"></div>
+ <div class="delete-all" onclick="deleteAllSolves()">Clear all solves</div>
+ <div class="delete-all" onclick="deleteAllSessions()">Delete all sessions</div>
+ <div class="history-container">
+   <table>
+     <thead><tr><th>#</th><th>Time</th><th></th></tr></thead>
+     <tbody id="history"></tbody>
+   </table>
+ </div>
+</div>
+ 
+<!-- SETTINGS PANEL -->
+<div class="right settings-panel hidden-panel" id="settingsPanel">
+ <div id="settingsToggle" onclick="toggleSettings()">+</div>
+ <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+   <div class="panel-title" style="margin-bottom:0">Settings</div>
+   <div class="delete-all" style="margin-bottom:0" onclick="resetDefaults()">Reset to defaults</div>
+ </div>
+ <div class="divider"></div>
+ 
+ <div class="settings-section">
+   <span class="settings-label">Display</span>
+   <div class="toggle-row" onclick="toggleSetting('theme')">
+     <div><div class="toggle-label">Light mode</div></div>
+     <label class="toggle-switch" onclick="event.stopPropagation()">
+       <input type="checkbox" id="tog-theme" onchange="toggleSetting('theme')">
+       <div class="toggle-track"></div>
+       <div class="toggle-thumb"></div>
+     </label>
+   </div>
+   <div class="toggle-row" onclick="toggleSetting('ms')">
+     <div>
+       <div class="toggle-label">Milliseconds</div>
+       <div class="toggle-sub">Show 3 decimal places (0.000)</div>
+     </div>
+     <label class="toggle-switch" onclick="event.stopPropagation()">
+       <input type="checkbox" id="tog-ms" onchange="toggleSetting('ms')">
+       <div class="toggle-track"></div>
+       <div class="toggle-thumb"></div>
+     </label>
+   </div>
+   <div class="toggle-row" onclick="toggleSetting('scramble')">
+     <div><div class="toggle-label">Show scramble bar</div></div>
+     <label class="toggle-switch" onclick="event.stopPropagation()">
+       <input type="checkbox" id="tog-scramble" checked onchange="toggleSetting('scramble')">
+       <div class="toggle-track"></div>
+       <div class="toggle-thumb"></div>
+     </label>
+   </div>
+   <div class="toggle-row" onclick="toggleSetting('showStats')">
+     <div><div class="toggle-label">Show statistics</div></div>
+     <label class="toggle-switch" onclick="event.stopPropagation()">
+       <input type="checkbox" id="tog-showStats" checked onchange="toggleSetting('showStats')">
+       <div class="toggle-track"></div>
+       <div class="toggle-thumb"></div>
+     </label>
+   </div>
+   <div class="slider-row">
+     <div class="slider-header">
+       <span class="slider-label">Accent color</span>
+       <div class="slider-input-wrap">
+         <input class="slider-num-input" id="hueInput" type="text" inputmode="numeric" maxlength="3" value="153"
+           oninput="filterNumeric(this)"
+           onblur="commitHue(this.value)"
+           onkeydown="if(event.key==='Enter'){this.blur()}"
+           onclick="event.stopPropagation()">
+         <span class="slider-unit">°</span>
+       </div>
+     </div>
+     <input type="range" id="hueSlider" min="0" max="359" step="1" oninput="onHueChange(this.value)">
+   </div>
+ </div>
+ 
+ <div class="settings-section">
+   <span class="settings-label">Timer</span>
+   <div class="toggle-row" onclick="toggleSetting('inspection')">
+     <div>
+       <div class="toggle-label">Inspection (15s)</div>
+       <div class="toggle-sub">WCA-standard countdown before solve</div>
+     </div>
+     <label class="toggle-switch" onclick="event.stopPropagation()">
+       <input type="checkbox" id="tog-inspection" onchange="toggleSetting('inspection')">
+       <div class="toggle-track"></div>
+       <div class="toggle-thumb"></div>
+     </label>
+   </div>
+   <div class="slider-row">
+     <div class="slider-header">
+       <span class="slider-label">Hold time</span>
+       <div class="slider-input-wrap">
+         <input class="slider-num-input" id="holdInput" type="text" inputmode="numeric" maxlength="4" value="300"
+           oninput="filterNumeric(this)"
+           onblur="commitHold(this.value)"
+           onkeydown="if(event.key==='Enter'){this.blur()}"
+           onclick="event.stopPropagation()">
+         <span class="slider-unit">ms</span>
+       </div>
+     </div>
+     <input type="range" id="holdSlider" min="100" max="1000" step="50" value="300" oninput="onHoldChange(this.value)">
+   </div>
+ </div>
+ 
+ <div class="settings-section">
+   <span class="settings-label">Data</span>
+   <button class="settings-action-btn" onclick="openGraph()">📊 Show graph</button>
+   <button class="settings-action-btn" onclick="exportCSV()">⬇ Export solves (CSV)</button>
+ </div>
+ 
+ <div class="settings-section">
+   <span class="settings-label">Support</span>
+   <a class="donate-btn" href="https://buymeacoffee.com/Apexadmin" target="_blank" rel="noopener">
+     ☕ Buy me a coffee
+   </a>
+ </div>
+</div>
+ 
+<!-- STATS BAR -->
+<div class="stats" id="statsBar">
+ <div class="stat" id="stat-ao5"><div class="stat-label">Ao5</div><div class="stat-value" id="ao5">—</div></div>
+ <div class="stat" id="stat-ao12"><div class="stat-label">Ao12</div><div class="stat-value" id="ao12">—</div></div>
+ <div class="stat" id="stat-ao50"><div class="stat-label">Ao50</div><div class="stat-value" id="ao50">—</div></div>
+ <div class="stat" id="stat-ao100"><div class="stat-label">Ao100</div><div class="stat-value" id="ao100">—</div></div>
+ <div class="stat" id="stat-mean"><div class="stat-label">Mean</div><div class="stat-value" id="mean">—</div></div>
+ <div class="stat" id="stat-best"><div class="stat-label">Best</div><div class="stat-value" id="best">—</div></div>
+ <div class="stat" id="stat-worst"><div class="stat-label">Worst</div><div class="stat-value" id="worst">—</div></div>
+</div>
+ 
+<!-- GRAPH -->
+<div class="graph-overlay" id="graphOverlay">
+ <div class="graph-top">
+   <div class="graph-title">Solve Performance</div>
+   <button class="close-graph" onclick="closeGraph()">✕ Close</button>
+ </div>
+ <div id="graphTooltip" class="graph-tooltip"></div>
+ <canvas id="graphCanvas"></canvas>
+</div>
+ 
+<script>
+/* ── MAC / SAFARI-SAFE STORAGE ── */
+const storage = {
+ get(key, fallback = null) { try { return localStorage.getItem(key); } catch (_) { return fallback; } },
+ set(key, value) { try { localStorage.setItem(key, value); } catch (_) {} }
+};
+function readJSON(key, fallback) {
+ try { const raw = storage.get(key); return raw ? JSON.parse(raw) : fallback; }
+ catch (_) { return fallback; }
+}
+
+/* ── SESSION STATE ── */
+let sessions = readJSON('sessions', [{ id: 1, name: 'Session 1', solves: [] }]);
+if (!Array.isArray(sessions) || !sessions.length) sessions = [{ id: 1, name: 'Session 1', solves: [] }];
+let currentSessionId = parseInt(storage.get('currentSessionId'), 10) || sessions[0].id;
+ 
+function getCurrentSession() {
+ return sessions.find(s => s.id === currentSessionId) || sessions[0];
+}
+ 
+// `solves` always points to the active session's array for backward compat
+let solves = getCurrentSession().solves;
+let lastSolve = null;
+ 
+function saveSessions() {
+ getCurrentSession().solves = solves;
+ storage.set('sessions', JSON.stringify(sessions));
+ storage.set('currentSessionId', currentSessionId);
+}
+ 
+function renderSessionSelect() {
+ const sel = document.getElementById('sessionSelect');
+ sel.innerHTML = '';
+ sessions.forEach(s => {
+   const opt = document.createElement('option');
+   opt.value = s.id;
+   opt.textContent = s.name;
+   if (s.id === currentSessionId) opt.selected = true;
+   sel.appendChild(opt);
+ });
+}
+ 
+function switchSession() {
+ getCurrentSession().solves = solves;
+ saveSessions();
+ currentSessionId = parseInt(document.getElementById('sessionSelect').value);
+ solves = getCurrentSession().solves;
+ lastSolve = solves.length ? solves[0].time : null;
+ updateHistory();
+ updateStats();
+ if (!running) redrawTimer(settings.ms ? '0.000' : '0.00', 'auto');
+}
+ 
+function newSession() {
+ getCurrentSession().solves = solves;
+ const id = Date.now();
+ const n = sessions.length + 1;
+ sessions.push({ id, name: `Session ${n}`, solves: [] });
+ currentSessionId = id;
+ solves = [];
+ lastSolve = null;
+ saveSessions();
+ renderSessionSelect();
+ updateHistory();
+ updateStats();
+}
+ 
+function startRename() {
+ const row = document.getElementById('renameRow');
+ const inp = document.getElementById('sessionRenameInput');
+ row.style.display = row.style.display === 'none' ? 'flex' : 'none';
+ if (row.style.display === 'flex') {
+   inp.value = getCurrentSession().name;
+   inp.focus();
+   inp.select();
+ }
+}
+ 
+function confirmRename() {
+ const inp = document.getElementById('sessionRenameInput');
+ const name = inp.value.trim();
+ if (name) getCurrentSession().name = name;
+ document.getElementById('renameRow').style.display = 'none';
+ saveSessions();
+ renderSessionSelect();
+}
+ 
+document.addEventListener('keydown', e => {
+ if (e.code === 'Enter' && document.getElementById('renameRow').style.display === 'flex') {
+   confirmRename();
+ }
+});
+ 
+function deleteSession() {
+ if (sessions.length === 1) {
+   if (confirm('Clear all solves in this session?')) { solves = []; save(); }
+   return;
+ }
+ if (!confirm(`Delete "${getCurrentSession().name}"?`)) return;
+ sessions = sessions.filter(s => s.id !== currentSessionId);
+ currentSessionId = sessions[sessions.length - 1].id;
+ solves = getCurrentSession().solves;
+ lastSolve = null;
+ saveSessions();
+ renderSessionSelect();
+ updateHistory();
+ updateStats();
+}
+ 
+ 
+/* ── TIMER STATE ── */
+let startTime = 0, running = false, currentTime = 0, interval;
+let holding = false, spaceHeld = false, ready = false, holdTimeout;
+ 
+/* settings */
+let settings = readJSON('settings', {
+ ms: false,
+ inspection: false,
+ scramble: true,
+ theme: false,
+ accentHue: 153,
+ holdMs: 300,
+ showStats: true
+});
+ 
+/* inspection */
+let inspecting = false, inspTime = 15, inspInterval;
+ 
+/* graph */
+let graphBars = [], graphAo5Points = [];
+let graphPaddingTop = 30, graphHeight = 0;
+ 
+/* ── PERSONAL BESTS ── */
+// Always recompute PBs from scratch based on all sessions so stored PBs stay accurate
+function computeAllTimePBs() {
+ let bestSingle = null, bestAo5 = null, bestAo12 = null;
+ sessions.forEach(sess => {
+   const sv = sess.solves;
+   const valid = sv.filter(s => !s.dnf).map(s => s.time + (s.plus2 ? 2 : 0));
+   if (valid.length) {
+     const mn = Math.min(...valid);
+     if (bestSingle === null || mn < bestSingle) bestSingle = mn;
+   }
+   // ao5
+   if (sv.length >= 5) {
+     for (let i = 0; i <= sv.length - 5; i++) {
+       const slice = sv.slice(i, i+5);
+       if (slice.some(x => x.dnf)) continue;
+       const t = slice.map(x => x.time + (x.plus2?2:0)).sort((a,b)=>a-b);
+       t.pop(); t.shift();
+       const ao = t.reduce((a,b)=>a+b,0)/3;
+       if (bestAo5 === null || ao < bestAo5) bestAo5 = ao;
+     }
+   }
+   // ao12
+   if (sv.length >= 12) {
+     for (let i = 0; i <= sv.length - 12; i++) {
+       const slice = sv.slice(i, i+12);
+       if (slice.some(x => x.dnf)) continue;
+       const t = slice.map(x => x.time + (x.plus2?2:0)).sort((a,b)=>a-b);
+       t.pop(); t.shift();
+       const ao = t.reduce((a,b)=>a+b,0)/10;
+       if (bestAo12 === null || ao < bestAo12) bestAo12 = ao;
+     }
+   }
+ });
+ return { single: bestSingle, ao5: bestAo5, ao12: bestAo12 };
+}
+ 
+let pbs = computeAllTimePBs();
+ 
+function savePBs() { storage.set('pbs', JSON.stringify(pbs)); }
+ 
+function checkPBs() {
+ const newPBs = [];
+ const valid = solves.filter(s => !s.dnf).map(s => s.time + (s.plus2 ? 2 : 0));
+ if (!valid.length) return null;
+ 
+ // Single
+ const bestSingle = Math.min(...valid);
+ if (pbs.single === null || bestSingle < pbs.single) {
+   pbs.single = bestSingle;
+   newPBs.push('Single');
+ }
+ 
+ // Ao5
+ const ao5 = calcAo(5);
+ if (typeof ao5 === 'number') {
+   if (pbs.ao5 === null || ao5 < pbs.ao5) {
+     pbs.ao5 = ao5;
+     newPBs.push('Ao5');
+   }
+ }
+ 
+ // Ao12
+ const ao12 = calcAo(12);
+ if (typeof ao12 === 'number') {
+   if (pbs.ao12 === null || ao12 < pbs.ao12) {
+     pbs.ao12 = ao12;
+     newPBs.push('Ao12');
+   }
+ }
+ 
+ if (newPBs.length) { savePBs(); return newPBs.join(' & '); }
+ return null;
+}
+ 
+/* ── CONFETTI ── */
+const confettiCanvas = document.getElementById('confettiCanvas');
+const confettiCtx = confettiCanvas.getContext('2d');
+let confettiParticles = [], confettiFrame = null;
+ 
+function launchConfetti() {
+ confettiCanvas.width = window.innerWidth;
+ confettiCanvas.height = window.innerHeight;
+ confettiParticles = [];
+ const colors = ['#00ff99','#ffd700','#ff4d4d','#4da6ff','#ff99cc','#ffffff','#ff8c00','#b388ff'];
+ const shapes = ['rect', 'circle', 'ribbon'];
+ // Launch from multiple points across the top of the screen
+ const origins = [
+   { x: 0, y: -10 },
+   { x: window.innerWidth * 0.25, y: -10 },
+   { x: window.innerWidth * 0.5, y: -10 },
+   { x: window.innerWidth * 0.75, y: -10 },
+   { x: window.innerWidth, y: -10 },
+ ];
+ for (let i = 0; i < 320; i++) {
+   const origin = origins[Math.floor(Math.random() * origins.length)];
+   confettiParticles.push({
+     x: origin.x + (Math.random() - 0.5) * 120,
+     y: origin.y,
+     vx: (Math.random() - 0.5) * 12,
+     vy: Math.random() * 6 + 2,  // falling down from top
+     size: Math.random() * 9 + 4,
+     color: colors[Math.floor(Math.random() * colors.length)],
+     rot: Math.random() * 360,
+     rotV: (Math.random() - 0.5) * 10,
+     shape: shapes[Math.floor(Math.random() * shapes.length)],
+     alpha: 1,
+     wobble: Math.random() * Math.PI * 2,
+     wobbleSpeed: Math.random() * 0.08 + 0.03,
+     delay: Math.random() * 40  // stagger launch frames
+   });
+ }
+ if (confettiFrame) cancelAnimationFrame(confettiFrame);
+ animateConfetti();
+}
+ 
+function animateConfetti() {
+ confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+ let alive = false;
+ confettiParticles.forEach(p => {
+   if (p.delay > 0) { p.delay--; return; }
+   p.wobble += p.wobbleSpeed;
+   p.x += p.vx + Math.sin(p.wobble) * 1.5;
+   p.y += p.vy;
+   p.vy += 0.18;  // gentle gravity
+   p.vx *= 0.995;
+   p.rot += p.rotV;
+   // fade out only after it's fallen 60% of screen height
+   if (p.y > window.innerHeight * 0.6) p.alpha -= 0.016;
+   if (p.alpha <= 0) return;
+   alive = true;
+   confettiCtx.save();
+   confettiCtx.globalAlpha = Math.max(0, p.alpha);
+   confettiCtx.fillStyle = p.color;
+   confettiCtx.translate(p.x, p.y);
+   confettiCtx.rotate(p.rot * Math.PI / 180);
+   if (p.shape === 'rect') {
+     confettiCtx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+   } else if (p.shape === 'circle') {
+     confettiCtx.beginPath();
+     confettiCtx.arc(0, 0, p.size / 2.5, 0, Math.PI * 2);
+     confettiCtx.fill();
+   } else {
+     // ribbon — thin long strip
+     confettiCtx.fillRect(-p.size * 0.15, -p.size / 1.5, p.size * 0.3, p.size * 1.5);
+   }
+   confettiCtx.restore();
+ });
+ if (alive) confettiFrame = requestAnimationFrame(animateConfetti);
+ else confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+}
+ 
+/* ── PB TOAST ── */
+let toastTimeout = null;
+function showPBToast(label) {
+ const toast = document.getElementById('pbToast');
+ toast.innerText = `🏆 New ${label} PB!`;
+ toast.classList.add('show');
+ if (toastTimeout) clearTimeout(toastTimeout);
+ toastTimeout = setTimeout(() => toast.classList.remove('show'), 2800);
+}
+ 
+/* ── FORMAT ── */
+function formatTime(t, forceMs) {
+ const useMs = forceMs !== undefined ? forceMs : settings.ms;
+ const decimals = useMs ? 3 : 2;
+ const m = Math.floor(t / 60);
+ const rawSec = t % 60;
+ if (m > 0) {
+   const s = rawSec.toFixed(decimals).padStart(useMs ? 6 : 5, '0');
+   return `${m}:${s}`;
+ }
+ return rawSec.toFixed(decimals);
+}
+ 
+/* ── TIMER DISPLAY ── */
+const timeEl = document.getElementById('time');
+ 
+function redrawTimer(str, color) {
+ if (str !== undefined) timeEl.innerText = str;
+ if (color === undefined) return;
+ if (color === 'auto') {
+   timeEl.style.color = '';
+ } else {
+   timeEl.style.color = color;
+ }
+}
+ 
+/* ── SCRAMBLE ── */
+let scrambleHistory = [], scrambleIndex = -1, currentEvent = '333';
+ 
+function isOpposite(a, b) {
+ const pairs = {R:'L',L:'R',U:'D',D:'U',F:'B',B:'F'};
+ return pairs[a.replace(/[w\d]/g,'')] === b.replace(/[w\d]/g,'');
+}
+ 
+function generateScramble() {
+ // ── Standard NxN cube scrambler ──
+ function cubeScramble(faces, mods, len) {
+   let scramble = [], last = '';
+   for (let i = 0; i < len; i++) {
+     let f;
+     do { f = faces[Math.floor(Math.random()*faces.length)]; }
+     while (f === last || isOpposite(f, last));
+     last = f;
+     if (f.startsWith('3') && Math.random() < 0.4) { i--; continue; }
+     scramble.push(f + mods[Math.floor(Math.random()*mods.length)]);
+   }
+   return scramble.join(' ');
+ }
+ 
+ if (currentEvent === '222') return cubeScramble(['R','U','F'], ["","'","2"], 11);
+ if (currentEvent === '333' || currentEvent === '333oh') return cubeScramble(['R','L','U','D','F','B'], ["","'","2"], 20);
+ if (currentEvent === '444') return cubeScramble(['R','L','U','D','F','B','Rw','Lw','Uw','Dw','Fw','Bw'], ["","'","2"], 40);
+ if (currentEvent === '555') return cubeScramble(['R','L','U','D','F','B','Rw','Lw','Uw','Dw','Fw','Bw'], ["","'","2"], 60);
+ if (currentEvent === '666') return cubeScramble(['R','L','U','D','F','B','Rw','Lw','Uw','Dw','Fw','Bw','3Rw','3Lw','3Uw','3Dw','3Fw','3Bw'], ["","'","2"], 80);
+ if (currentEvent === '777') return cubeScramble(['R','L','U','D','F','B','Rw','Lw','Uw','Dw','Fw','Bw','3Rw','3Lw','3Uw','3Dw','3Fw','3Bw'], ["","'","2"], 100);
+ 
+ if (currentEvent === 'pyram') {
+   const faces = ['R','L','U','B'], mods = ["","'"];
+   let scramble = [], last = '';
+   for (let i = 0; i < 11; i++) {
+     let f;
+     do { f = faces[Math.floor(Math.random()*faces.length)]; } while (f === last);
+     last = f;
+     scramble.push(f + mods[Math.floor(Math.random()*mods.length)]);
+   }
+   // tip moves
+   ['r','l','u','b'].forEach(t => { if (Math.random()<0.5) scramble.push(t + (Math.random()<0.5?"'":"")); });
+   return scramble.join(' ');
+ }
+ 
+ if (currentEvent === 'skewb') {
+   const faces = ['R','L','U','B'], mods = ["","'"];
+   let scramble = [], last = '';
+   for (let i = 0; i < 11; i++) {
+     let f;
+     do { f = faces[Math.floor(Math.random()*faces.length)]; } while (f === last);
+     last = f;
+     scramble.push(f + mods[Math.floor(Math.random()*mods.length)]);
+   }
+   return scramble.join(' ');
+ }
+ 
+ if (currentEvent === 'mega') {
+   // 7 rows × 10 R/D moves = 70 moves, separated by U/U' between rows
+   const dirs = ['++', '--'];
+   const rand = () => dirs[Math.floor(Math.random()*2)];
+   let parts = [];
+   for (let row = 0; row < 7; row++) {
+     for (let m = 0; m < 5; m++) parts.push(`R${rand()} D${rand()}`);
+     if (row < 6) parts.push(Math.random() < 0.5 ? 'U' : "U'");
+   }
+   return parts.join(' ');
+ }
+ 
+ if (currentEvent === 'clock') {
+   // Real WCA clock format from TNoodle:
+   // UR1- DR6+ DL0+ UL5- U2- R1- D3- L4- ALL1- y2 U6+ R1+ D5+ L4+ ALL3- DL UL
+   // Corner pins (UR DR DL UL), edge pins (U R D L), ALL — 0 to 6 turns, + or -
+   // Then y2, then back face same structure, then 0–4 final pin tokens
+   function randTurn() {
+     const n = Math.floor(Math.random() * 7); // 0–6
+     const dir = Math.random() < 0.5 ? '+' : '-';
+     return `${n}${dir}`;
+   }
+   const front = ['UR','DR','DL','UL','U','R','D','L','ALL'].map(p => `${p}${randTurn()}`).join(' ');
+   const back  = ['U','R','D','L','ALL'].map(p => `${p}${randTurn()}`).join(' ');
+   // Final pin state: random subset of corner pins left up, as separate tokens
+   const allCorners = ['UR','DR','DL','UL'];
+   const finalPins = allCorners.filter(() => Math.random() < 0.5).join(' ');
+   return `${front} y2 ${back} ${finalPins}`.trim();
+ }
+ 
+ if (currentEvent === 'sq1') {
+   function randSlice() { return Math.floor(Math.random() * 12) - 5; }
+   let moves = [];
+   for (let i = 0; i < 11; i++) {
+     moves.push(`(${randSlice()}, ${randSlice()})/`);
+   }
+   return moves.join(' ');
+ }
+ 
+ // fallback
+ return cubeScramble(['R','L','U','D','F','B'], ["","'","2"], 20);
+}
+ 
+function setScramble(s) { document.getElementById('scrambleText').innerText = s; }
+function nextScramble() {
+ if (scrambleIndex < scrambleHistory.length - 1) { scrambleIndex++; }
+ else { scrambleHistory.push(generateScramble()); scrambleIndex++; }
+ setScramble(scrambleHistory[scrambleIndex]);
+}
+function prevScramble() { if (scrambleIndex > 0) { scrambleIndex--; setScramble(scrambleHistory[scrambleIndex]); } }
+function changeEvent() { currentEvent = document.getElementById('eventSelect').value; scrambleHistory=[]; scrambleIndex=-1; nextScramble(); }
+ 
+nextScramble();
+ 
+/* ── SETTINGS ── */
+function hslAccent(h) {
+ const l = (h >= 40 && h <= 170) ? 45 : 60;
+ return { fg: `hsl(${h},100%,${l}%)`, dim: `hsla(${h},100%,${l}%,0.15)` };
+}
+ 
+function applyAccent(hue) {
+ const isLight = document.body.classList.contains('light');
+ // In dark mode: bright vivid colors. In light mode: darker so they're readable on white.
+ const sat = isLight ? 85 : 100;
+ const l = isLight
+   ? ((hue >= 40 && hue <= 170) ? 32 : 40)
+   : ((hue >= 40 && hue <= 170) ? 45 : 60);
+ const fg = `hsl(${hue},${sat}%,${l}%)`;
+ const dim = `hsla(${hue},${sat}%,${l}%,${isLight ? 0.13 : 0.15})`;
+ document.documentElement.style.setProperty('--accent', fg);
+ document.documentElement.style.setProperty('--accent-dim', dim);
+}
+ 
+/* only allow digit characters while typing */
+function filterNumeric(el) {
+ el.value = el.value.replace(/[^0-9]/g, '');
+}
+ 
+function commitHue(val) {
+ let n = parseInt(val);
+ if (isNaN(n)) n = 153;
+ n = Math.max(0, Math.min(359, n));
+ settings.accentHue = n;
+ document.getElementById('hueSlider').value = n;
+ document.getElementById('hueInput').value = n;
+ applyAccent(n);
+ saveSettings();
+}
+ 
+function commitHold(val) {
+ let n = parseInt(val);
+ if (isNaN(n)) n = 300;
+ n = Math.max(100, Math.min(1000, n));
+ settings.holdMs = n;
+ document.getElementById('holdSlider').value = n;
+ document.getElementById('holdInput').value = n;
+ saveSettings();
+}
+ 
+function onHueChange(val) {
+ const n = parseInt(val);
+ settings.accentHue = n;
+ document.getElementById('hueInput').value = n;
+ applyAccent(n);
+ saveSettings();
+}
+ 
+function onHoldChange(val) {
+ const n = parseInt(val);
+ settings.holdMs = n;
+ document.getElementById('holdInput').value = n;
+ saveSettings();
+}
+ 
+function resetDefaults() {
+ if (!confirm('Reset all settings to defaults?')) return;
+ settings.ms = false;
+ settings.inspection = false;
+ settings.scramble = true;
+ settings.theme = false;
+ settings.accentHue = 153;
+ settings.holdMs = 300;
+ settings.showStats = true;
+ applySettings();
+ updateStats();
+ updateHistory();
+}
+ 
+function applySettings() {
+ document.body.classList.toggle('light', settings.theme);
+ document.getElementById('tog-theme').checked = settings.theme;
+ document.getElementById('tog-ms').checked = settings.ms;
+ document.getElementById('time').classList.toggle('ms-mode', settings.ms);
+ document.getElementById('tog-scramble').checked = settings.scramble;
+ document.getElementById('scrambleBar').classList.toggle('hidden-bar', !settings.scramble);
+ document.getElementById('tog-inspection').checked = settings.inspection;
+ // Show stats
+ if (settings.showStats === undefined) settings.showStats = true;
+ document.getElementById('tog-showStats').checked = settings.showStats;
+ document.getElementById('statsBar').style.display = settings.showStats ? '' : 'none';
+ // Accent hue
+ if (settings.accentHue === undefined) settings.accentHue = 153;
+ document.getElementById('hueSlider').value = settings.accentHue;
+ document.getElementById('hueInput').value = settings.accentHue;
+ applyAccent(settings.accentHue);
+ // Hold time
+ if (settings.holdMs === undefined) settings.holdMs = 300;
+ document.getElementById('holdSlider').value = settings.holdMs;
+ document.getElementById('holdInput').value = settings.holdMs;
+ saveSettings();
+}
+ 
+function saveSettings() { storage.set('settings', JSON.stringify(settings)); }
+ 
+function toggleSetting(key) {
+ if (key === 'theme') settings.theme = document.getElementById('tog-theme').checked;
+ else if (key === 'ms') settings.ms = document.getElementById('tog-ms').checked;
+ else if (key === 'scramble') settings.scramble = document.getElementById('tog-scramble').checked;
+ else if (key === 'inspection') settings.inspection = document.getElementById('tog-inspection').checked;
+ else if (key === 'showStats') settings.showStats = document.getElementById('tog-showStats').checked;
+ applySettings();
+ updateStats();
+ updateHistory();
+}
+ 
+/* ── PANELS ── */
+let historyOpen = true, settingsOpen = false;
+function toggleHistory() {
+ historyOpen = !historyOpen;
+ document.getElementById('rightPanel').classList.toggle('hidden-panel', !historyOpen);
+ document.getElementById('historyToggle').innerText = historyOpen ? '▶' : '◀';
+}
+function toggleSettings() {
+ settingsOpen = !settingsOpen;
+ document.getElementById('settingsPanel').classList.toggle('hidden-panel', !settingsOpen);
+ document.getElementById('settingsToggle').innerText = settingsOpen ? '−' : '+';
+}
+ 
+/* ── INSPECTION ── */
+function startInspection() {
+ inspecting = true;
+ inspTime = 15;
+ const dispEl = document.getElementById('inspectionDisplay');
+ const lblEl = document.getElementById('inspLabel');
+ timeEl.style.display = 'none';
+ dispEl.style.display = 'block';
+ lblEl.style.display = 'block';
+ dispEl.innerText = '15';
+ dispEl.style.color = 'var(--accent)';
+ 
+ inspInterval = setInterval(() => {
+   inspTime--;
+   if (inspTime > 8) dispEl.style.color = 'var(--accent)';
+   else if (inspTime > 3) dispEl.style.color = '#ffaa00';
+   else if (inspTime > 0) dispEl.style.color = 'var(--red)';
+   if (inspTime <= 0) {
+     clearInterval(inspInterval);
+     dispEl.innerText = '+2';
+     dispEl.style.color = 'var(--red)';
+     setTimeout(() => { if (inspecting) beginSolve(); }, 2000);
+     return;
+   }
+   dispEl.innerText = inspTime;
+ }, 1000);
+}
+ 
+function cancelInspection() {
+ clearInterval(inspInterval);
+ inspecting = false;
+ document.getElementById('inspectionDisplay').style.display = 'none';
+ document.getElementById('inspLabel').style.display = 'none';
+ timeEl.style.display = 'block';
+}
+ 
+/* ── TIMER ── */
+function beginSolve() {
+ cancelInspection();
+ running = true;
+ startTime = Date.now();
+ redrawTimer('0.00', 'auto');
+ document.getElementById('startBtn').innerText = 'Stop';
+ hideUI();
+ 
+ interval = setInterval(() => {
+   currentTime = (Date.now() - startTime) / 1000;
+   timeEl.innerText = formatTime(currentTime);
+ }, settings.ms ? 1 : 10);
+}
+ 
+function hideUI() {
+ if (historyOpen) document.getElementById('rightPanel').classList.add('hidden');
+ if (settingsOpen) document.getElementById('settingsPanel').classList.add('hidden');
+ document.getElementById('statsBar').classList.add('hidden');
+ document.getElementById('appTitle').classList.add('titleHidden');
+ document.getElementById('scrambleBar').classList.add('hidden');
+ document.getElementById('historyToggle').classList.add('hidden');
+ document.getElementById('settingsToggle').classList.add('hidden');
+}
+function showUI() {
+ if (historyOpen) document.getElementById('rightPanel').classList.remove('hidden');
+ if (settingsOpen) document.getElementById('settingsPanel').classList.remove('hidden');
+ document.getElementById('statsBar').classList.remove('hidden');
+ document.getElementById('appTitle').classList.remove('titleHidden');
+ if (settings.scramble) document.getElementById('scrambleBar').classList.remove('hidden');
+ document.getElementById('historyToggle').classList.remove('hidden');
+ document.getElementById('settingsToggle').classList.remove('hidden');
+}
+ 
+function handlePress(e) {
+ if (e) e.preventDefault();
+ if (running) return;
+ if (inspecting) {
+   clearInterval(inspInterval);
+   inspecting = false;
+   ready = true;
+   return;
+ }
+ holding = true;
+ ready = false;
+ redrawTimer(undefined, 'var(--red)');
+ holdTimeout = setTimeout(() => {
+   if (holding) { ready = true; redrawTimer(undefined, 'var(--accent)'); }
+ }, settings.holdMs);
+}
+ 
+function handleRelease(e) {
+ if (e) e.preventDefault();
+ 
+ if (!running && !holding && ready) {
+   ready = false;
+   beginSolve();
+   return;
+ }
+ 
+ if (!running && holding) {
+   holding = false;
+   clearTimeout(holdTimeout);
+   if (!ready) {
+     setTimeout(() => redrawTimer(undefined, 'auto'), 300);
+     return;
+   }
+   ready = false;
+   if (settings.inspection) {
+     redrawTimer(undefined, 'auto');
+     showUI();
+     startInspection();
+   } else {
+     beginSolve();
+   }
+   return;
+ }
+ 
+ if (running) {
+   running = false;
+   clearInterval(interval);
+   const finalTime = currentTime;
+   const finalStr = formatTime(finalTime);
+ 
+   let color = 'auto';
+   if (lastSolve !== null) {
+     if (finalTime < lastSolve) color = 'var(--accent)';
+     else if (finalTime > lastSolve) color = 'var(--red)';
+   }
+   lastSolve = finalTime;
+   redrawTimer(finalStr, color);
+ 
+   solves.unshift({
+     time: finalTime,
+     plus2: false,
+     dnf: false,
+     scramble: document.getElementById('scrambleText').innerText,
+     timestamp: Date.now(),
+     notes: ''
+   });
+   saveSessions();
+   renderSessionSelect();
+   updateHistory();
+   updateStats();
+ 
+   // Check PBs after stats so calcAo has fresh data
+   const pbLabel = checkPBs();
+   if (pbLabel) {
+     showPBToast(pbLabel);
+     launchConfetti();
+   }
+ 
+   nextScramble();
+   showUI();
+   document.getElementById('startBtn').innerText = 'Start';
+   setTimeout(() => redrawTimer(undefined, 'auto'), 1200);
+ }
+}
+ 
+/* ── MAC / SAFARI-FRIENDLY INPUT ── */
+const startBtn = document.getElementById('startBtn');
+let inputSource = null;
+
+function isSpaceKey(e) { return e.code === 'Space' || e.key === ' ' || e.key === 'Spacebar'; }
+function resetInput() {
+ holding = false; ready = false; inputSource = null;
+ clearTimeout(holdTimeout);
+ if (!running && !inspecting) redrawTimer(undefined, 'auto');
+}
+
+startBtn.addEventListener('pointerdown', e => {
+ e.preventDefault();
+ if (inputSource !== null) return;
+ inputSource = 'pointer';
+ try { startBtn.setPointerCapture(e.pointerId); } catch (_) {}
+ handlePress(e);
+});
+startBtn.addEventListener('pointerup', e => {
+ e.preventDefault();
+ if (inputSource !== 'pointer') return;
+ handleRelease(e);
+ inputSource = null;
+});
+startBtn.addEventListener('pointercancel', e => { e.preventDefault(); resetInput(); });
+
+if (!window.PointerEvent) {
+ startBtn.addEventListener('mousedown', e => { e.preventDefault(); handlePress(e); });
+ document.addEventListener('mouseup', e => { e.preventDefault(); handleRelease(e); });
+}
+
+document.addEventListener('keydown', e => {
+ const active = document.activeElement;
+ const inInput = active && ['INPUT','TEXTAREA','SELECT'].includes(active.tagName);
+ if (isSpaceKey(e) && !spaceHeld && !inInput) {
+  e.preventDefault(); e.stopPropagation();
+  spaceHeld = true; inputSource = 'keyboard'; handlePress(e);
+ }
+ if ((e.key === 'Escape' || e.code === 'Escape') && inspecting) {
+  e.preventDefault(); cancelInspection();
+ }
+}, { passive: false });
+
+document.addEventListener('keyup', e => {
+ if (!isSpaceKey(e)) return;
+ e.preventDefault(); e.stopPropagation();
+ if (spaceHeld) {
+  spaceHeld = false;
+  if (inputSource === 'keyboard') handleRelease(e);
+  inputSource = null;
+ }
+}, { passive: false });
+
+window.addEventListener('blur', () => {
+ if (spaceHeld) {
+  spaceHeld = false;
+  if (running) handleRelease(); else resetInput();
+ }
+});
+
+/* ── SOLVE MANAGEMENT ── */
+function togglePlus2(i) {
+ solves[i].plus2 = !solves[i].plus2;
+ if (solves[i].plus2) solves[i].dnf = false;
+ save();
+}
+function toggleDNF(i) {
+ solves[i].dnf = !solves[i].dnf;
+ if (solves[i].dnf) solves[i].plus2 = false;
+ save();
+}
+function save() {
+ saveSessions();
+ renderSessionSelect();
+ updateHistory();
+ updateStats();
+ if (!running) redrawTimer(settings.ms ? '0.000' : '0.00', 'auto');
+}
+function deleteSolve(i) { expandedSolveIndex = null; solves.splice(i, 1); save(); }
+function deleteAllSolves() {
+ if (confirm(`Clear all solves in "${getCurrentSession().name}"?`)) { solves = []; save(); }
+}
+function deleteAllSessions() {
+ if (!confirm('Delete all sessions and start fresh?')) return;
+ sessions = [{ id: Date.now(), name: 'Session 1', solves: [] }];
+ currentSessionId = sessions[0].id;
+ solves = [];
+ lastSolve = null;
+ pbs = { single: null, ao5: null, ao12: null };
+ savePBs();
+ saveSessions();
+ renderSessionSelect();
+ updateHistory();
+ updateStats();
+ if (!running) redrawTimer(settings.ms ? '0.000' : '0.00', 'auto');
+}
+ 
+/* best time for highlighting */
+function getBestTime() {
+ const valid = solves.filter(s => !s.dnf).map(s => s.time + (s.plus2 ? 2 : 0));
+ return valid.length ? Math.min(...valid) : null;
+}
+ 
+let expandedSolveIndex = null;
+ 
+function formatTimestamp(ts) {
+ if (!ts) return '';
+ const d = new Date(ts);
+ return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) +
+   ' ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+}
+ 
+function toggleExpand(i) {
+ expandedSolveIndex = expandedSolveIndex === i ? null : i;
+ updateHistory();
+}
+ 
+function saveNote(i, val) {
+ solves[i].notes = val;
+ saveSessions();
+}
+ 
+function updateHistory() {
+ const table = document.getElementById('history');
+ table.innerHTML = '';
+ const best = getBestTime();
+ solves.forEach((s, i) => {
+   const t = s.time + (s.plus2 ? 2 : 0);
+   let d = s.dnf ? 'DNF' : formatTime(t);
+   if (s.plus2 && !s.dnf) d += ' +2';
+   const isBest = !s.dnf && t === best && best !== null;
+   const isLatest = i === 0;
+   const isExpanded = expandedSolveIndex === i;
+ 
+   const row = document.createElement('tr');
+   row.className = 'solve-row' + (isExpanded ? ' expanded' : '');
+   row.innerHTML = `
+     <td class="solve-num">${solves.length - i}</td>
+     <td class="solve-time ${isBest ? 'best-time' : ''} ${isLatest && !isBest ? 'latest-time' : ''}">${d}</td>
+     <td>
+       <div class="actions">
+         <button class="small-btn ${s.plus2 ? 'active' : ''}" onclick="event.stopPropagation();togglePlus2(${i})">+2</button>
+         <button class="small-btn ${s.dnf ? 'active' : ''}" onclick="event.stopPropagation();toggleDNF(${i})">DNF</button>
+         <button class="delete-btn" onclick="event.stopPropagation();deleteSolve(${i})">🗑</button>
+       </div>
+     </td>`;
+   row.addEventListener('click', () => toggleExpand(i));
+   table.appendChild(row);
+ 
+   if (isExpanded) {
+     const detailRow = document.createElement('tr');
+     detailRow.className = 'detail-row';
+     const scrambleText = s.scramble || '(no scramble saved)';
+     const timeText = formatTimestamp(s.timestamp);
+     detailRow.innerHTML = `
+       <td colspan="3">
+         <div class="detail-inner">
+           <div class="detail-scramble">${scrambleText}</div>
+           ${timeText ? `<div class="detail-meta">${timeText}</div>` : ''}
+           <textarea class="detail-notes" placeholder="Add a note…" onchange="saveNote(${i}, this.value)" onclick="event.stopPropagation()">${s.notes || ''}</textarea>
+         </div>
+       </td>`;
+     table.appendChild(detailRow);
+   }
+ });
+}
+ 
+function avg(a) { return a.reduce((x,y)=>x+y,0)/a.length; }
+function calcAo(n) {
+ if (solves.length < n) return null;
+ const s = solves.slice(0, n);
+ if (s.some(x => x.dnf)) return 'DNF';
+ const t = s.map(x => x.time + (x.plus2 ? 2 : 0)).sort((a,b)=>a-b);
+ t.pop(); t.shift();
+ return avg(t);
+}
+ 
+function updateStats() {
+ // If stats are hidden in settings, hide the whole bar content
+ if (settings.showStats === false) {
+   ['ao5','ao12','ao50','ao100','mean','best','worst'].forEach(id => {
+     document.getElementById('stat-' + id).classList.add('stat-hidden');
+   });
+   return;
+ }
+ 
+ const fmt = val => val === null ? null : (typeof val === 'number' ? formatTime(val) : val);
+ 
+ const aoVals = {
+   ao5:   fmt(calcAo(5)),
+   ao12:  fmt(calcAo(12)),
+   ao50:  fmt(calcAo(50)),
+   ao100: fmt(calcAo(100)),
+ };
+ 
+ const v = solves.filter(s => !s.dnf).map(s => s.time + (s.plus2 ? 2 : 0));
+ const baseVals = {
+   mean:  v.length ? formatTime(avg(v)) : null,
+   best:  v.length ? formatTime(Math.min(...v)) : null,
+   worst: v.length ? formatTime(Math.max(...v)) : null,
+ };
+ 
+ const allVals = { ...aoVals, ...baseVals };
+ let visibleCount = 0;
+ 
+ Object.entries(allVals).forEach(([id, val]) => {
+   const statEl = document.getElementById('stat-' + id);
+   const valEl = document.getElementById(id);
+   if (val === null) {
+     statEl.classList.add('stat-hidden');
+   } else {
+     statEl.classList.remove('stat-hidden');
+     valEl.innerText = val;
+     visibleCount++;
+   }
+ });
+ 
+ // Always show best/worst/mean even with no solves (show —)
+ ['mean','best','worst'].forEach(id => {
+   const statEl = document.getElementById('stat-' + id);
+   const valEl = document.getElementById(id);
+   if (allVals[id] === null) {
+     statEl.classList.remove('stat-hidden');
+     valEl.innerText = '—';
+     visibleCount++;
+   }
+ });
+ 
+ // Scale font size based on how many stats are visible
+ const fontSize = visibleCount <= 3 ? '18px' : visibleCount <= 4 ? '16px' : visibleCount <= 5 ? '15px' : visibleCount <= 6 ? '14px' : '13px';
+ document.querySelectorAll('.stat-value').forEach(el => el.style.fontSize = fontSize);
+}
+ 
+/* ── EXPORT CSV ── */
+function exportCSV() {
+ if (!solves.length) { alert('No solves to export.'); return; }
+ const session = getCurrentSession().name.replace(/\s+/g, '-');
+ let csv = '#,Time,+2,DNF\n';
+ solves.forEach((s,i) => {
+   const t = s.time + (s.plus2 ? 2 : 0);
+   csv += `${solves.length-i},${formatTime(t, false)},${s.plus2},${s.dnf}\n`;
+ });
+ const blob = new Blob([csv], {type:'text/csv'});
+ const a = document.createElement('a');
+ a.href = URL.createObjectURL(blob);
+ a.download = `${session}-solves.csv`;
+ a.click();
+}
+ 
+/* ── GRAPH ── */
+const overlay = document.getElementById('graphOverlay');
+const canvas = document.getElementById('graphCanvas');
+const ctx = canvas.getContext('2d');
+const tooltip = document.getElementById('graphTooltip');
+ 
+function openGraph() { overlay.classList.add('active'); drawGraph(); }
+function closeGraph() { overlay.classList.remove('active'); tooltip.style.display = 'none'; }
+ 
+function getAccentColor() {
+ return getComputedStyle(document.body).getPropertyValue('--accent').trim();
+}
+ 
+function drawGraph() {
+ canvas.width = window.innerWidth;
+ canvas.height = window.innerHeight - 50;
+ ctx.clearRect(0, 0, canvas.width, canvas.height);
+ 
+ const isLight = document.body.classList.contains('light');
+ ctx.fillStyle = isLight ? '#f2f2f2' : '#0e0e0e';
+ ctx.fillRect(0, 0, canvas.width, canvas.height);
+ 
+ graphBars = [];
+ graphAo5Points = [];
+ 
+ const valid = solves
+   .filter(s => !s.dnf)
+   .map((s, idx) => ({ time: s.time + (s.plus2 ? 2 : 0), solveIndex: solves.length - idx }))
+   .reverse(); // chronological order
+ 
+ if (!valid.length) {
+   ctx.fillStyle = isLight ? '#888' : '#555';
+   ctx.font = '16px Inter, Arial';
+   ctx.textAlign = 'center';
+   ctx.fillText('No solves yet', canvas.width/2, canvas.height/2);
+   return;
+ }
+ 
+ const max = Math.max(...valid.map(v => v.time));
+ const step = max < 1 ? 0.1 : max < 2 ? 0.2 : max < 5 ? 0.5 : max < 10 ? 1 : max < 20 ? 2 : max < 60 ? 5 : 10;
+ const top = Math.ceil(max / step) * step;
+ 
+ const pl = 80, pr = 24, pt = 24, pb = 48;
+ graphPaddingTop = pt;
+ const W = canvas.width - pl - pr;
+ const H = canvas.height - pt - pb;
+ graphHeight = H;
+ 
+ /* grid lines */
+ ctx.textAlign = 'right';
+ ctx.font = '11px JetBrains Mono, monospace';
+ const steps = Math.round(top / step);
+ for (let i = 0; i <= steps; i++) {
+   const y = Math.round(i * step * 1000) / 1000; // avoid float drift
+   const py = pt + H - (y / top) * H;
+   ctx.beginPath();
+   ctx.strokeStyle = isLight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.06)';
+   ctx.lineWidth = 1;
+   ctx.moveTo(pl, py); ctx.lineTo(canvas.width - pr, py);
+   ctx.stroke();
+   ctx.fillStyle = isLight ? '#777' : '#555';
+   ctx.fillText(formatTime(y, false), pl - 8, py + 4);
+ }
+ 
+ /* x-axis */
+ ctx.beginPath();
+ ctx.strokeStyle = isLight ? '#bbb' : '#333';
+ ctx.lineWidth = 1;
+ ctx.moveTo(pl, pt + H); ctx.lineTo(canvas.width - pr, pt + H);
+ ctx.stroke();
+ 
+ /* x labels */
+ ctx.textAlign = 'center';
+ ctx.fillStyle = isLight ? '#888' : '#555';
+ ctx.font = '10px Inter, Arial';
+ const labelEvery = Math.max(1, Math.floor(valid.length / 10));
+ valid.forEach((v, i) => {
+   if (i % labelEvery === 0 || i === valid.length - 1) {
+     const x = pl + (i / Math.max(valid.length-1, 1)) * W;
+     ctx.fillText(v.solveIndex, x, pt + H + 18);
+   }
+ });
+ ctx.fillStyle = isLight ? '#777' : '#555';
+ ctx.font = '11px Inter, Arial';
+ ctx.fillText('Solve number', pl + W/2, pt + H + 36);
+ 
+ /* bars */
+ const accent = getAccentColor();
+ const barW = Math.max(2, W / valid.length - 1);
+ const best = Math.min(...valid.map(v => v.time));
+ const worst = Math.max(...valid.map(v => v.time));
+ 
+ valid.forEach((v, i) => {
+   const x = pl + i * (W / Math.max(valid.length, 1));
+   const bh = (v.time / top) * H;
+   const by = pt + H - bh;
+   const isBest = v.time === best;
+   const isWorst = v.time === worst;
+   ctx.fillStyle = isBest ? getComputedStyle(document.body).getPropertyValue('--gold').trim() || '#ffd700'
+                 : isWorst ? (isLight ? '#ff7777' : '#cc3333')
+                 : accent;
+   ctx.globalAlpha = 0.85;
+   ctx.fillRect(x, by, barW, bh);
+   ctx.globalAlpha = 1;
+   graphBars.push({ x, y: by, w: barW, h: bh, time: v.time, solve: v.solveIndex, best: isBest, worst: isWorst });
+ });
+ 
+}
+ 
+ 
+canvas.addEventListener('mousemove', e => {
+ if (!overlay.classList.contains('active')) return;
+ const rect = canvas.getBoundingClientRect();
+ const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+ const hit = graphBars.find(b => mx >= b.x && mx <= b.x + b.w + 2 && my >= graphPaddingTop && my <= graphPaddingTop + graphHeight);
+ if (hit) {
+   tooltip.style.display = 'block';
+   tooltip.style.left = (e.clientX + 14) + 'px';
+   tooltip.style.top = (e.clientY + 14) + 'px';
+   tooltip.innerHTML = `<b>Solve ${hit.solve}</b><br>${formatTime(hit.time)}${hit.best ? `<br><span style='color:var(--gold)'>★ Best</span>` : ''}${hit.worst ? `<br><span style='color:var(--red)'>↓ Worst</span>` : ''}`;
+ } else {
+   tooltip.style.display = 'none';
+ }
+});
+ 
+window.addEventListener('resize', () => { if (overlay.classList.contains('active')) drawGraph(); });
+ 
+/* ── INIT ── */
+applySettings();
+renderSessionSelect();
+updateHistory();
+updateStats();
+redrawTimer('0.00', 'auto');
+</script>
+</body>
+</html>
+ 
+
