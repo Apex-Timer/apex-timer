@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html>
 <head>
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6579733152830157"
+     crossorigin="anonymous"></script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6579733152830157"
      crossorigin="anonymous"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
@@ -765,8 +768,8 @@
 </div>
  
 <!-- HISTORY PANEL -->
-<div class="right" id="rightPanel">
- <div id="historyToggle" onclick="toggleHistory()">▶</div>
+<div class="right hidden-panel" id="rightPanel">
+<div id="historyToggle" onclick="toggleHistory()">◀</div>
  <div class="panel-title">Solve History</div>
  <div class="session-manager">
    <div class="session-top-row">
@@ -1459,7 +1462,7 @@ function toggleSetting(key) {
 }
  
 /* ── PANELS ── */
-let historyOpen = true, settingsOpen = false;
+let historyOpen = false, settingsOpen = false;
 function toggleHistory() {
  historyOpen = !historyOpen;
  document.getElementById('rightPanel').classList.toggle('hidden-panel', !historyOpen);
